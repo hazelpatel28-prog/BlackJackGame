@@ -108,12 +108,102 @@ public class BasicGameApp implements Runnable, KeyListener{
 
         //draw the images
         // Signature: drawImage(Image img, int x, int y, int width, int height, ImageObserver observer)
+        Image bgImage = getImage("Background.jpeg");
+        g.drawImage(bgImage, 0, 0, WIDTH, HEIGHT, null);
 
+        Image card = getImage("Card.png");
 
+        g.setColor(Color.RED);
+        g.setFont(new Font("Times New Roman", Font.BOLD, 40));
+        g.drawString("BlackJack", 370, 50);
+
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Times New Roman", Font.BOLD, 40));
+        g.drawString("Dealer", 50, 170);
+
+        // DEALER CARDS
+        for(int i = 0; i < dealer.numberOfCards; i = i + 1){
+            // if first card, only draw card but no text.
+            if(i == 0 && gameOver == false){
+                g.drawImage(card, 50, 200, 100, 140, null);
+            }
+            else{
+                g.drawImage(card, 50 + 150*i, 200, 100, 140, null);
+                if(dealer.hand[i].suite ==  "Hearts" || dealer.hand[i].suite ==  "Diamonds" ) {
+                    g.setColor(Color.RED);
+                }
+                else{
+                    g.setColor(Color.BLACK);
+                }
+                g.setFont(new Font("Times New Roman", Font.BOLD, 18));
+
+                g.drawString(dealer.hand[i].name, 50 + 150*i, 260);
+                g.drawString(dealer.hand[i].suite, 50 + 150*i, 290);
+            }
+        }
+
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Times New Roman", Font.BOLD, 35));
+        if(gameOver == false) {
+            g.drawString("Dealer Total: " + dealer.getDealerValue(), 700, 250);
+        }
+        else{
+            g.drawString("Dealer Total: " + dealer.getHandValue(), 700, 250);
+
+        }
+
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Times New Roman", Font.BOLD, 35));
+        g.drawString("Your Cards", 50, 460);
+
+        for(int i = 0; i < player.numberOfCards; i = i + 1){
+            g.drawImage(card, 50 + 150*i, 500, 100, 140, null);
+
+            if(player.hand[i].suite == "Hearts" || player.hand[i].suite ==  "Diamonds" ) {
+                g.setColor(Color.RED);
+            }
+            else{
+                g.setColor(Color.BLACK);
+            }
+            g.setFont(new Font("Times New Roman", Font.BOLD, 18));
+            g.drawString(player.hand[i].name, 50 + 150*i, 560);
+            g.drawString(player.hand[i].suite, 50 + 150*i, 590);
+        }
+
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Times New Roman", Font.BOLD, 35));
+        g.drawString("Total: " + player.getHandValue(), 700, 600);
+
+        g.setColor(Color.YELLOW);
+        g.setFont(new Font("Times New Roman", Font.BOLD, 25));
+
+        g.drawString("Press H to Hit", 20, 50);
+        g.drawString("Press S to Stand", 20, 90);
+        g.drawString("Press Enter to Restart", 20, 130);
+
+        g.setColor(Color.RED);
+        g.setFont(new Font("Times New Roman", Font.BOLD, 40));
+
+        if(gameOver == true){
+
+            if(dealer.getHandValue() > 21){
+                g.drawString("YOU WIN!! Dealer busted", 250, 400);
+            }
+            else if(player.getHandValue() > dealer.getHandValue()){
+                g.drawString("YOU WIN!!", 350, 400);
+            }
+            else{
+                g.drawString("Dealer Wins... You busted..", 350, 400);
+            }
+        }
 
         // Keep the code below at the end of render()
         g.dispose();
         bufferStrategy.show();
+
+
+
+
     }
 
 
@@ -226,12 +316,14 @@ public class BasicGameApp implements Runnable, KeyListener{
             System.out.println("Player stands");
             player.printInfo();
 
-            while (dealer.getHandValue() < 17 || dealer.getHandValue() < player.getHandValue()) {
+            while(dealer.getHandValue() <= player.getHandValue()){
                 dealer.hit(deck[deckIndex]);
                 deckIndex++;
                 System.out.println("Dealer hit");
                 dealer.printInfo();
             }
+
+            gameOver = true;
 
             if(dealer.getHandValue() > 21){
                 System.out.println("Dealer busted. You win");
@@ -239,6 +331,23 @@ public class BasicGameApp implements Runnable, KeyListener{
             else{
                 System.out.println("Dealer hand value: " + dealer.getHandValue());
             }
+        }
+
+        if(key == 10){ // ENTER key
+
+            deck = getShuffledDeck();
+
+            deckIndex = 0;
+
+            player = new Player(deck[deckIndex], deck[deckIndex + 1]);
+            deckIndex = deckIndex + 2;
+
+            dealer = new Player(deck[deckIndex], deck[deckIndex + 1]);
+            deckIndex = deckIndex + 2;
+
+            gameOver = false;
+
+            System.out.println("NEW GAME");
         }
 
     }

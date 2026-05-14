@@ -50,4 +50,15 @@ public class Player {
 
     }
 
+    public int getDealerValue(){
+        int sum = 0;
+        for (int i = 0; i < numberOfCards; i = i + 1){
+            if(i > 0) {
+                sum = sum + hand[i].value;
+            }
+        }
+        return sum;
+
+    }
+
 }
