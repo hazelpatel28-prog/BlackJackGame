@@ -122,23 +122,25 @@ public class BasicGameApp implements Runnable, KeyListener{
         g.drawString("Dealer", 50, 170);
 
         // DEALER CARDS
-        for(int i = 0; i < dealer.numberOfCards; i = i + 1){
-            // if first card, only draw card but no text.
+        for(int i = 0; i < dealer.getNumberOfCards(); i = i + 1){
             if(i == 0 && gameOver == false){
                 g.drawImage(card, 50, 200, 100, 140, null);
             }
             else{
                 g.drawImage(card, 50 + 150*i, 200, 100, 140, null);
-                if(dealer.hand[i].suite ==  "Hearts" || dealer.hand[i].suite ==  "Diamonds" ) {
+
+                if(dealer.getHand().get(i).getSuite().equals("Hearts") ||
+                        dealer.getHand().get(i).getSuite().equals("Diamonds")) {
                     g.setColor(Color.RED);
                 }
                 else{
                     g.setColor(Color.BLACK);
                 }
+
                 g.setFont(new Font("Times New Roman", Font.BOLD, 18));
 
-                g.drawString(dealer.hand[i].name, 50 + 150*i, 260);
-                g.drawString(dealer.hand[i].suite, 50 + 150*i, 290);
+                g.drawString(dealer.getHand().get(i).getName(), 50 + 150*i, 260);
+                g.drawString(dealer.getHand().get(i).getSuite(), 50 + 150*i, 290);
             }
         }
 
@@ -156,18 +158,21 @@ public class BasicGameApp implements Runnable, KeyListener{
         g.setFont(new Font("Times New Roman", Font.BOLD, 35));
         g.drawString("Your Cards", 50, 460);
 
-        for(int i = 0; i < player.numberOfCards; i = i + 1){
+        for(int i = 0; i < player.getNumberOfCards(); i = i + 1){
             g.drawImage(card, 50 + 150*i, 500, 100, 140, null);
 
-            if(player.hand[i].suite == "Hearts" || player.hand[i].suite ==  "Diamonds" ) {
+            if(player.getHand().get(i).getSuite().equals("Hearts") ||
+                    player.getHand().get(i).getSuite().equals("Diamonds")) {
                 g.setColor(Color.RED);
             }
             else{
                 g.setColor(Color.BLACK);
             }
+
             g.setFont(new Font("Times New Roman", Font.BOLD, 18));
-            g.drawString(player.hand[i].name, 50 + 150*i, 560);
-            g.drawString(player.hand[i].suite, 50 + 150*i, 590);
+
+            g.drawString(player.getHand().get(i).getName(), 50 + 150*i, 560);
+            g.drawString(player.getHand().get(i).getSuite(), 50 + 150*i, 590);
         }
 
         g.setColor(Color.WHITE);
@@ -184,17 +189,24 @@ public class BasicGameApp implements Runnable, KeyListener{
         g.setColor(Color.RED);
         g.setFont(new Font("Times New Roman", Font.BOLD, 40));
 
-        if(gameOver == true){
+        if(gameOver){
 
-            if(dealer.getHandValue() > 21){
+            if(player.getHandValue() > 21){
+                g.drawString("Dealer Wins... You busted..", 250, 400);
+            }
+
+            else if(dealer.getHandValue() > 21){
                 g.drawString("YOU WIN!! Dealer busted", 250, 400);
             }
+
             else if(player.getHandValue() > dealer.getHandValue()){
                 g.drawString("YOU WIN!!", 350, 400);
             }
-            else{
-                g.drawString("Dealer Wins... You busted..", 350, 400);
+
+            else if(player.getHandValue() < dealer.getHandValue()){
+                g.drawString("Dealer Wins...", 350, 400);
             }
+
         }
 
         // Keep the code below at the end of render()
